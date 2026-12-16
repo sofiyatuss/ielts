@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>IELTS flashcards</title>
+<meta name="claude:search" content="A quick flashcard trainer for IELTS Speaking and Writing. Pick a deck of band 8 vocabulary, idioms, collocations, Task 1 graph language or common mistakes to fix, then tap index cards to flip them and mark each as known or to review. Short ten-card rounds on a bright blue background, like revision cards or a Quizlet-style study set.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#2346d6;--on:#ffffff;--soft:rgba(255,255,255,.72);--chip:rgba(255,255,255,.14);--card:#ffffff;--ink:#16181d;--mute:#5d6475;--line:#e3e9f7;--rule:#e4473b;--acc:#2346d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1840;--on:#f1f3fb;--soft:rgba(241,243,251,.7);--chip:rgba(255,255,255,.1);--card:#1a2453;--ink:#eef1fb;--mute:#a9b1cf;--line:#26316b;--rule:#ff6b5a;--acc:#8fa6ff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1840;--on:#f1f3fb;--soft:rgba(241,243,251,.7);--chip:rgba(255,255,255,.1);--card:#1a2453;--ink:#eef1fb;--mute:#a9b1cf;--line:#26316b;--rule:#ff6b5a;--acc:#8fa6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:hidden}
+main{min-height:100%;display:flex;flex-direction:column;max-width:620px;margin:0 auto;padding-block:20px 28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:700 32px/1.05 Fraunces,Georgia,serif;margin:4px 0 4px}
+.sub{color:var(--soft);margin:0 0 16px;font-size:15px}
+.decks{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;-webkit-overflow-scrolling:touch}
+.decks button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:var(--chip);color:var(--on);font:500 15px Inter,sans-serif;cursor:pointer}
+.decks button[aria-pressed=true]{background:var(--on);color:var(--bg);border-color:var(--on);font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--soft);margin-bottom:8px}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:var(--on);transition:width .25s}
+.card{position:relative;flex:1;min-height:340px;max-height:460px;background:var(--card);color:var(--ink);border-radius:14px;padding:44px 22px 22px;cursor:pointer;user-select:none;-webkit-user-select:none;box-shadow:0 18px 0 -8px rgba(0,0,0,.18),0 30px 40px -24px rgba(0,0,0,.45);
+ background-image:linear-gradient(var(--rule),var(--rule)),repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--line) 31px,var(--line) 32px);background-size:100% 2px,100% 100%;background-position:0 34px,0 46px;background-repeat:no-repeat,repeat;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+.card:focus-visible{outline:3px solid var(--on);outline-offset:4px}
+.tag{position:absolute;top:10px;left:22px;font-size:13px;font-weight:600;color:var(--rule)}
+.side{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.term{font:700 clamp(26px,7vw,36px)/1.15 Fraunces,Georgia,serif;text-align:center}
+.term.long{font-size:clamp(21px,5.4vw,27px)}
+.hint{text-align:center;color:var(--mute);font-size:14px}
+.small{font:600 15px Inter,sans-serif;color:var(--mute)}
+.ans{font:700 21px/1.3 Inter,sans-serif}
+.ex{font:500 italic 18px/1.45 Fraunces,Georgia,serif}
+.note{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.acts button,.end button{min-height:52px;border-radius:12px;font:700 17px Inter,sans-serif;cursor:pointer}
+.again{background:transparent;color:var(--on);border:2px solid rgba(255,255,255,.55)}
+.got{background:var(--on);color:var(--bg);border:2px solid var(--on)}
+.acts button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.keys{text-align:center;font-size:13px;color:var(--soft);margin-top:12px}
+.end{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.big{font:700 64px/1 Fraunces,Georgia,serif}
+.end p{margin:0;color:var(--soft)}
+.end .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}
+.missed{text-align:left;background:var(--chip);border-radius:12px;padding:12px 14px;font-size:15px}
+.missed b{display:block;margin-bottom:4px}
+.reset{background:none;border:0;color:var(--soft);text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){.side{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<main>
+  <h1>IELTS flashcards</h1>
+  <p class="sub">Ten cards a round. Tap to flip, then mark it.</p>
+  <div class="decks" id="decks" role="group" aria-label="Choose a deck"></div>
+  <div id="app"></div>
+</main>
+
+<script>
+{
+var DECKS=[
+ {id:"mix",name:"Mix of all"},
+ {id:"fix",name:"Fix the mistake"},
+ {id:"voc",name:"Band 8 words"},
+ {id:"idi",name:"Idioms"},
+ {id:"col",name:"Collocations"},
+ {id:"t1",name:"Task 1 language"}
+];
+var C={
+ fix:[
+  ["A large quantity of people believe ...","A large number of people believe ...","People are countable: number, many, fewer."],
+  ["the amount of hours spent online","the number of hours spent online","Hours are countable."],
+  ["There were less people at the concert.","There were fewer people at the concert.","Fewer + countable, less + uncountable."],
+  ["Adults find the move more tough.","Adults find the move tougher.","One-syllable adjectives take -er."],
+  ["Teens are increasingly more addicted.","Teens are increasingly addicted.","Increasingly and more say the same thing."],
+  ["because due to the hours we spend","because of the hours we spend","Pick one: because of, or due to."],
+  ["My love for Vienna rubbed off of my impression.","My love for Vienna rubbed off on my impression.","Rub off on."],
+  ["She is always in her phone.","She is always on her phone.","On your phone."],
+  ["Algorithms are made to suck in you.","Algorithms are made to suck you in.","Pronoun goes before the particle."],
+  ["It gets worse day and day.","It gets worse day by day.","Day by day."],
+  ["Many view prison to be the only way.","Many view prison as the only way.","View X as."],
+  ["The graph alludes to a rise.","The graph shows a rise.","Allude = hint indirectly. Graphs show."],
+  ["We discussed it at great lengths.","We discussed it at great length.","Go to great lengths = make an effort."],
+  ["Spendings on advertising rose.","Spending on advertising rose.","Spending is uncountable."],
+  ["three fourths of teenagers","three quarters of teenagers","Quarters, not fourths."],
+  ["That's a real good question.","That's a really good question.","Adverb before an adjective."],
+  ["Education comes in clutch here.","Education plays a vital role here.","Slang never goes in Part 3 or an essay."],
+  ["Their abilities are decaying.","Their abilities are declining.","Abilities decline or deteriorate."],
+  ["Jurisdiction should be nuanced.","Sentencing should be proportionate.","Jurisdiction = legal authority or territory."],
+  ["prevent sequential crimes","prevent reoffending","Sequential = in order."]
+ ],
+ voc:[
+  ["detrimental (to)","Harmful.","Excessive screen time is detrimental to teenagers' sleep."],
+  ["pressing","Urgent; needing attention now.","Housing affordability is an increasingly pressing issue."],
+  ["mitigate","Make something bad less severe.","Rent caps could mitigate the housing crisis.","Always followed by the bad thing."],
+  ["alleviate","Ease a problem or pain.","Better public transport could alleviate congestion."],
+  ["curb","Limit or control.","Governments should curb advertising aimed at children."],
+  ["exacerbate","Make a problem worse.","Social media can exacerbate feelings of isolation."],
+  ["proportionate","Matching in size or severity.","Punishment should be proportionate to the crime."],
+  ["deterrent","Something that discourages an action.","Prison is not always an effective deterrent."],
+  ["counterproductive","Having the opposite of the intended effect.","Banning phones outright may prove counterproductive."],
+  ["incentivise","Encourage with a reward.","Tax breaks could incentivise green investment.","British spelling: -ise."],
+  ["prevalent","Common, widespread.","Remote work is now prevalent in many sectors."],
+  ["unprecedented","Never seen before.","The rise in online advertising is unprecedented."],
+  ["social cohesion","Unity and trust within a society.","Shared public spaces strengthen social cohesion."],
+  ["inherent","Built in; part of the nature of something.","There is an inherent tension between freedom and safety."],
+  ["foster","Encourage something to develop.","Schools should foster a love of reading."],
+  ["detract from","Reduce the value or quality of.","Constant notifications detract from concentration."],
+  ["gravitate towards","Be naturally drawn to.","Teenagers gravitate towards short-form video."],
+  ["far-reaching","Having wide, important effects.","The policy could have far-reaching consequences."]
+ ],
+ idi:[
+  ["a blessing in disguise","Something bad that turns out to be good.","Moving countries was a blessing in disguise.","Mention the bad part first."],
+  ["out of the blue","Completely unexpectedly.","The sunny weather came out of the blue."],
+  ["a double-edged sword","Something with both benefits and drawbacks.","Social media is a double-edged sword.","Works in Task 2 too."],
+  ["a deal-breaker","The one thing that makes you reject an option.","An unwelcoming culture would be a deal-breaker for me.","Speaking only."],
+  ["time to kill","Free time while waiting.","I read on my Kindle when I have time to kill."],
+  ["a far cry from","Very different from.","Life in Vienna is a far cry from my early childhood."],
+  ["cut corners","Skip necessary steps to save time or money.","The builders cut corners, and the roof leaked.","Negative: the result is worse."],
+  ["the tip of the iceberg","A small visible part of a much bigger problem.","Rising rents are just the tip of the iceberg."],
+  ["go to great lengths","Make a big effort.","She went to great lengths to learn German."],
+  ["in the long run","Over a long period of time.","Reading pays off in the long run."],
+  ["bite off more than you can chew","Take on more than you can manage.","I bit off more than I could chew this term.","Speaking only."],
+  ["a steep learning curve","Something hard to learn at first.","Moving abroad at eight meant a steep learning curve."],
+  ["once in a blue moon","Very rarely.","I only scroll social media once in a blue moon now.","Speaking only."],
+  ["on the same page","Agreeing or understanding things the same way.","My grandmother and I are always on the same page.","Speaking only."]
+ ],
+ col:[
+  ["skills ___","improve / develop","My social skills improved.","Not: increase."],
+  ["confidence ___","grows / builds","My confidence grew as I became fluent."],
+  ["problems ___","worsen / escalate","The issue is escalating."],
+  ["abilities ___","decline / deteriorate","Their ability to hold a conversation is declining.","Not: decay."],
+  ["a ___ rise","sharp / steep / dramatic / gradual","There was a sharp rise in tourist numbers."],
+  ["___ a cap on rents","impose","The government could impose a cap on rents."],
+  ["___ a vital role in","play","Education plays a vital role in tackling prejudice."],
+  ["___ an impact on","have (a profound impact on)","Phones have a profound impact on attention spans."],
+  ["___ the narrative that","fuel / reinforce","Media coverage fuels the narrative that immigration is harmful."],
+  ["___ the gap","widen / narrow / bridge","The gap between teenagers and adults widened."],
+  ["___ attention","capture / hold / grab","Apps are designed to capture attention."],
+  ["___ concerns","raise / address","The report raises serious concerns."],
+  ["a significant ___ of the population","proportion / share","A significant proportion of the population cannot afford housing.","Not: amount."],
+  ["___ a balance","strike","Cities must strike a balance between growth and liveability."]
+ ],
+ t1:[
+  ["How do you open Task 1?","The line graph illustrates ...","Name the exact type: line graph, bar chart, pie chart, table."],
+  ["Start the overview","Overall, ... while ...","Overall, internet spending rises dramatically, while print media declines.","No numbers in the overview."],
+  ["A sudden big rise","surge / soar","Internet spending surged after 2020."],
+  ["Stops changing after a rise","level off / plateau","Usage levelled off at around five hours."],
+  ["The highest point","peak at","Television peaked at 45% in 2020."],
+  ["One line passes another","overtake","The internet overtakes television in the early 2030s.","Always look for crossovers."],
+  ["Show a contrast","whereas / by contrast / while","Teenagers spent five hours, whereas adults spent two."],
+  ["75%","three quarters"],
+  ["48%","just under half"],
+  ["Move to a second point","Another notable feature is that ..."],
+  ["What never goes in Task 1?","Reasons, opinions and vague time phrases","Write \"by 2040\", not \"in the future\"."],
+  ["Write 2:1","twice as many / twice as much","Teenagers spent twice as long online as adults."]
+ ]
+};
+var NAMES={fix:"Fix the mistake",voc:"Band 8 word",idi:"Idiom",col:"Collocation",t1:"Task 1"};
+var ALL=[];
+Object.keys(C).forEach(function(k){C[k].forEach(function(r,i){ALL.push({id:k+i,deck:k,a:r[0],b:r[1],c:r[2]||"",d:r[3]||""});});});
+
+var known={};
+try{known=JSON.parse(localStorage.getItem("ielts-known")||"{}")||{};}catch(e){known={};}
+function save(){try{localStorage.setItem("ielts-known",JSON.stringify(known));}catch(e){}}
+
+var deck="mix",queue=[],pos=0,flipped=false,right=0,total=0,missed=[],retried={};
+var app=document.getElementById("app"),decksEl=document.getElementById("decks");
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pool(){return deck==="mix"?ALL:ALL.filter(function(c){return c.deck===deck;});}
+function knownCount(){return pool().filter(function(c){return known[c.id];}).length;}
+
+function renderDecks(){
+  decksEl.innerHTML=DECKS.map(function(d){return '<button type="button" id="deck-'+d.id+'" data-d="'+d.id+'" aria-pressed="'+(d.id===deck)+'">'+esc(d.name)+'</button>';}).join("");
+}
+function newRound(list){
+  var p=list||pool();
+  if(!list){
+    var fresh=shuffle(p.filter(function(c){return !known[c.id];}));
+    var old=shuffle(p.filter(function(c){return known[c.id];}));
+    p=fresh.concat(old).slice(0,10);
+    shuffle(p);
+  }
+  queue=p.slice();pos=0;flipped=false;right=0;total=p.length;missed=[];retried={};
+  render();
+}
+function render(){
+  if(pos>=queue.length){return renderEnd();}
+  var c=queue[pos],done=Math.min(pos,total);
+  var front=c.deck==="fix"
+    ? '<div class="term long">'+esc(c.a)+'</div><div class="hint">What is wrong? Tap to check.</div>'
+    : '<div class="term'+(c.a.length>26?' long':'')+'">'+esc(c.a)+'</div><div class="hint">Tap to flip</div>';
+  var back;
+  if(c.deck==="fix"){
+    back='<div class="small">'+esc(c.a)+'</div><div class="ans">'+esc(c.b)+'</div><div class="note">'+esc(c.c)+'</div>';
+  }else{
+    back='<div class="small">'+esc(c.a)+'</div><div class="ans">'+esc(c.b)+'</div>'+(c.c?'<div class="ex">'+esc(c.c)+'</div>':'')+(c.d?'<div class="note">'+esc(c.d)+'</div>':'');
+  }
+  app.innerHTML=
+   '<div class="meta"><span>Card '+(Math.min(pos+1,queue.length))+' of '+queue.length+'</span><span>'+knownCount()+' of '+pool().length+' known</span></div>'+
+   '<div class="bar"><i style="width:'+(queue.length?Math.round(pos/queue.length*100):0)+'%"></i></div>'+
+   '<div class="card" id="card" tabindex="0" role="button" aria-label="Flip card"><span class="tag">'+esc(NAMES[c.deck])+'</span><div class="side">'+(flipped?back:front)+'</div></div>'+
+   '<div class="acts"><button type="button" class="again" id="again"'+(flipped?'':' disabled')+'>Again</button><button type="button" class="got" id="got"'+(flipped?'':' disabled')+'>Got it</button></div>'+
+   '<div class="keys">Space flips · ← again · → got it</div>';
+}
+function renderEnd(){
+  var miss=missed.filter(function(c,i,a){return a.indexOf(c)===i;});
+  app.innerHTML='<div class="end"><div class="big">'+right+'/'+total+'</div><p>'+(right===total?"Clean round. Nice.":"Known first time this round.")+'</p>'+
+   (miss.length?'<div class="missed"><b>Review these</b>'+miss.map(function(c){return esc(c.a)+' → '+esc(c.b);}).join("<br>")+'</div>':'')+
+   '<div class="row">'+(miss.length?'<button type="button" class="again" id="redo">Redo missed</button>':'<button type="button" class="again" id="redo" disabled>Nothing missed</button>')+'<button type="button" class="got" id="next">New round</button></div>'+
+   '<p><button type="button" class="reset" id="reset">Reset progress for this deck</button></p></div>';
+}
+function flip(){if(pos<queue.length){flipped=!flipped;render();}}
+function mark(ok){
+  if(!flipped||pos>=queue.length)return;
+  var c=queue[pos];
+  if(ok){if(!retried[c.id])right++;known[c.id]=1;save();}
+  else{missed.push(c);delete known[c.id];save();if(!retried[c.id]){retried[c.id]=1;queue.push(c);}}
+  pos++;flipped=false;render();
+}
+decksEl.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;deck=b.getAttribute("data-d");renderDecks();newRound();});
+app.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.closest("#again")){mark(false);return;}
+  if(t.closest("#got")){mark(true);return;}
+  if(t.closest("#next")){newRound();return;}
+  if(t.closest("#redo")){var m=missed.filter(function(c,i,a){return a.indexOf(c)===i;});if(m.length)newRound(shuffle(m.slice()));return;}
+  if(t.closest("#reset")){pool().forEach(function(c){delete known[c.id];});save();renderEnd();return;}
+  if(t.closest("#card")){flip();}
+});
+document.addEventListener("keydown",function(e){
+  if(e.target&&e.target.tagName==="BUTTON"&&(e.key===" "||e.key==="Enter")&&e.target.id!=="card")return;
+  if(e.key===" "||e.key==="Enter"){if(document.getElementById("card")){e.preventDefault();flip();}}
+  else if(e.key==="ArrowLeft"){mark(false);}
+  else if(e.key==="ArrowRight"){mark(true);}
+});
+
+function start(data){
+  if(data&&data.deck){for(var i=0;i<DECKS.length;i++){if(DECKS[i].id===data.deck)deck=data.deck;}}
+  renderDecks();newRound();
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot){hot.snapshot(function(){return {deck:deck};});}
+if(hot&&hot.ready){hot.ready(start);}else{start((hot&&hot.data)||{});}
+}
+</script>
+
+</body>
+</html>
